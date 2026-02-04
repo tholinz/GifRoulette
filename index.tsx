@@ -70,6 +70,15 @@ export default definePlugin({
     ]
 });
 
+// Gif interface for type matching
+interface Gif {
+    format: number;
+    order: number;
+    src: string;
+    // there's other attributes but idc about them
+}
+
+// All this for a single setting award
 function GifSelectorComponent() {
     const [selected, setSelected] = useState(settings.store.excludedGifs || []);
     const [page, setPage] = useState(1);
@@ -88,8 +97,10 @@ function GifSelectorComponent() {
     const frecency = UserSettingsProtoStore.frecencyWithoutFetchingLatest;
     const favoriteGifs = frecency?.favoriteGifs?.gifs;
 
-    const entries = Object.entries(favoriteGifs || []);
-    const visible = entries.slice(page * pageSize, (page + 1) * pageSize);
+    const entries = Object.entries(favoriteGifs || {}) as [string, Gif][];
+    entries.sort((a, b) => b[1].order - a[1].order); // Sorting in added order, descending
+
+    const visible = entries.slice((page - 1) * pageSize, page * pageSize);
 
     return (
         <section>
@@ -102,7 +113,7 @@ function GifSelectorComponent() {
                             <GifPreview
                                 key={url}
                                 url={url}
-                                src={gif.src}
+                                gif={gif}
                                 selected={selected.includes(url)}
                                 onSelect={handleSelect}
                             />
@@ -125,8 +136,9 @@ function GifSelectorComponent() {
     );
 }
 
-function GifPreview({ url, src, selected, onSelect }) {
-    const isVideo = src.endsWith(".mp4") || src.endsWith(".webm");
+function GifPreview({ url, gif, selected, onSelect }) {
+    // A format of 2 means the gif is an embedded video
+    const isVideo = gif.format === 2;
     const wlMode = settings.store.whitelistMode;
 
     const containerStyle = {
@@ -171,7 +183,7 @@ function GifPreview({ url, src, selected, onSelect }) {
         >
             {isVideo ? (
                 <video
-                    src={src}
+                    src={gif.src}
                     autoPlay
                     loop
                     muted
@@ -179,7 +191,7 @@ function GifPreview({ url, src, selected, onSelect }) {
                 />
             ) : (
                 <img
-                    src={src}
+                    src={gif.src}
                     style={mediaStyle}
                 />
             )}
