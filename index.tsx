@@ -1,20 +1,20 @@
 /*
-* Vencord, a Discord client mod
-* Copyright (c) 2025 tholin
-* SPDX-License-Identifier: GPL-3.0-or-later
-*/
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 
 import { ApplicationCommandInputType, sendBotMessage } from "@api/Commands";
 import { definePluginSettings } from "@api/Settings";
-import { Button, TextButton } from "@components/Button";
 import { Card } from "@components/Card";
 import { Flex } from "@components/Flex";
-import { Heading, HeadingSecondary } from "@components/Heading";
+import { HeadingSecondary } from "@components/Heading";
 import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
 import { sendMessage } from "@utils/discord";
 import definePlugin, { OptionType } from "@utils/types";
 import { Paginator, UserSettingsProtoStore, useState } from "@webpack/common";
+import { CSSProperties } from "react";
 
 const settings = definePluginSettings({
     excludedGifs: {
@@ -85,9 +85,9 @@ function GifSelectorComponent() {
 
     const pageSize = 15;
 
-    const handleSelect = url => {
+    const handleSelect = (url: string) => {
         const newSelected = selected.includes(url)
-            ? selected.filter(u => u !== url)
+            ? selected.filter((u: string) => u !== url)
             : [...selected, url];
 
         setSelected(newSelected);
@@ -141,7 +141,7 @@ function GifPreview({ url, gif, selected, onSelect }) {
     const isVideo = gif.format === 2;
     const wlMode = settings.store.whitelistMode;
 
-    const containerStyle = {
+    const containerStyle: CSSProperties = {
         width: "100px",
         height: "100px",
         position: "relative",
@@ -155,12 +155,12 @@ function GifPreview({ url, gif, selected, onSelect }) {
         cursor: "pointer",
     };
 
-    const mediaStyle = {
+    const mediaStyle: CSSProperties = {
         maxWidth: "96px",
         maxHeight: "96px",
     };
 
-    const overlayStyle = {
+    const overlayStyle: CSSProperties = {
         position: "absolute",
         top: 0,
         left: 0,
