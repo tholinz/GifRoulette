@@ -1,9 +1,12 @@
 # GifRoulette
 Send a random gif from your favorites with the `/gifroulette` command.
-![Demo](demo.gif)
 
-## Settings
-If there are gifs you REALLY don't want picked, add their links to the "excluded gifs" setting (separated by either commas or spaces)
+![Demo](img/demo.gif)
+
+## Blacklist
+You can exclude gifs from selection, or enable whitelist mode to only allow selected gifs.
+
+![Blacklist](img/blacklist.png)
 
 ## Installation
 This plugin is only available for [Vencord](https://github.com/vendicated/vencord). Clone this repository, add it to your vencord's `src/userplugins` directory and rebuild.
