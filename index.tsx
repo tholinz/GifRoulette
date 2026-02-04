@@ -7,6 +7,7 @@
 import { ApplicationCommandInputType, sendBotMessage } from "@api/Commands";
 import { definePluginSettings } from "@api/Settings";
 import { Button, TextButton } from "@components/Button";
+import { Card } from "@components/Card";
 import { Flex } from "@components/Flex";
 import { Heading, HeadingSecondary } from "@components/Heading";
 import { Margins } from "@components/margins";
@@ -94,25 +95,33 @@ function GifSelectorComponent() {
         <section>
             <HeadingSecondary>Excluded Gifs</HeadingSecondary>
             <Paragraph className={Margins.bottom8}>Select gifs to exclude from the pool</Paragraph>
-            <Flex flexWrap="wrap" gap={"8px"}>
-                {visible.map(([url, gif]) => (
-                    <GifPreview
-                        key={url}
-                        url={url}
-                        src={gif.src}
-                        selected={selected.includes(url)}
-                        onSelect={handleSelect}
+            {entries.length !== 0 ? (
+                <>
+                    <Flex flexWrap="wrap" gap={"8px"}>
+                        {visible.map(([url, gif]) => (
+                            <GifPreview
+                                key={url}
+                                url={url}
+                                src={gif.src}
+                                selected={selected.includes(url)}
+                                onSelect={handleSelect}
+                            />
+                        ))}
+                    </Flex>
+                    <Paginator
+                        currentPage={page}
+                        maxVisiblePages={10}
+                        pageSize={pageSize}
+                        totalCount={entries.length}
+                        onPageChange={setPage}
                     />
-                ))}
-            </Flex>
-            <Paginator
-                currentPage={page}
-                maxVisiblePages={10}
-                pageSize={pageSize}
-                totalCount={entries.length}
-                onPageChange={setPage}
-            />
-        </section>
+                </>
+            ) : (
+                <Card style={{ textAlign: "center" }}>
+                    <Paragraph>You don't have any favorite gifs!</Paragraph>
+                </Card>
+            )}
+        </section >
     );
 }
 
