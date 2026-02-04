@@ -4,7 +4,7 @@ Send a random gif from your favorites with the `/gifroulette` command.
 ![Demo](img/demo.gif)
 
 ## Blacklist
-You can exclude gifs from selection, or enable whitelist mode to only allow selected gifs.
+You can exclude gifs from being selected, or enable whitelist mode to only allow selected gifs.
 
 ![Blacklist](img/blacklist.png)
 
