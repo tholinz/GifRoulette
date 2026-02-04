@@ -1,0 +1,180 @@
+/*
+* Vencord, a Discord client mod
+* Copyright (c) 2025 tholin
+* SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import { ApplicationCommandInputType, sendBotMessage } from "@api/Commands";
+import { definePluginSettings } from "@api/Settings";
+import { Button, TextButton } from "@components/Button";
+import { Flex } from "@components/Flex";
+import { Heading, HeadingSecondary } from "@components/Heading";
+import { Margins } from "@components/margins";
+import { Paragraph } from "@components/Paragraph";
+import { sendMessage } from "@utils/discord";
+import definePlugin, { OptionType } from "@utils/types";
+import { Paginator, UserSettingsProtoStore, useState } from "@webpack/common";
+
+const settings = definePluginSettings({
+    excludedGifs: {
+        type: OptionType.COMPONENT,
+        component: GifSelectorComponent
+    },
+    whitelistMode: {
+        type: OptionType.BOOLEAN,
+        description: "Enable whitelist mode (Choose only from selected gifs)"
+    }
+});
+
+export default definePlugin({
+    name: "GifRoulette",
+    description: "Send a random gif from your favorites with the /gifroulette command.",
+    authors: [{ name: "tholin", id: 1146526680773578784n }],
+    settings,
+    commands: [
+        {
+            inputType: ApplicationCommandInputType.BUILT_IN,
+            name: "gifroulette",
+            description: "Sends a random gif from your favorites.",
+            execute: async (_, ctx) => {
+                const frecency = UserSettingsProtoStore.frecencyWithoutFetchingLatest;
+                const favoriteGifs = frecency?.favoriteGifs?.gifs;
+
+                if (!favoriteGifs || Object.keys(favoriteGifs).length === 0) {
+                    return sendBotMessage(ctx.channel.id, {
+                        content: "You don't have any favorite gifs!",
+                    });
+                }
+
+                const urls = Object.keys(favoriteGifs);
+
+                // Remove (or only include) selected gifs
+                const excl = new Set(settings.store.excludedGifs);
+                const filtered = settings.store.whitelistMode
+                    ? urls.filter(u => excl.has(u))
+                    : urls.filter(u => !excl.has(u));
+
+                if (!filtered || filtered.length === 0) {
+                    return sendBotMessage(ctx.channel.id, {
+                        content: `All your favorite gifs are blocked by the current ${settings.store.whitelistMode ? "whitelist" : "blacklist"}! Review your configuration and try again.`
+                    });
+                }
+
+                const gif = filtered[Math.floor(filtered.length * Math.random())];
+                sendMessage(ctx.channel.id, {
+                    content: gif,
+                });
+            }
+        }
+    ]
+});
+
+function GifSelectorComponent() {
+    const [selected, setSelected] = useState(settings.store.excludedGifs || []);
+    const [page, setPage] = useState(1);
+
+    const pageSize = 15;
+
+    const handleSelect = url => {
+        const newSelected = selected.includes(url)
+            ? selected.filter(u => u !== url)
+            : [...selected, url];
+
+        setSelected(newSelected);
+        settings.store.excludedGifs = newSelected;
+    };
+
+    const frecency = UserSettingsProtoStore.frecencyWithoutFetchingLatest;
+    const favoriteGifs = frecency?.favoriteGifs?.gifs;
+
+    const entries = Object.entries(favoriteGifs || []);
+    const visible = entries.slice(page * pageSize, (page + 1) * pageSize);
+
+    return (
+        <section>
+            <HeadingSecondary>Excluded Gifs</HeadingSecondary>
+            <Paragraph className={Margins.bottom8}>Select gifs to exclude from the pool</Paragraph>
+            <Flex flexWrap="wrap" gap={"8px"}>
+                {visible.map(([url, gif]) => (
+                    <GifPreview
+                        key={url}
+                        url={url}
+                        src={gif.src}
+                        selected={selected.includes(url)}
+                        onSelect={handleSelect}
+                    />
+                ))}
+            </Flex>
+            <Paginator
+                currentPage={page}
+                maxVisiblePages={10}
+                pageSize={pageSize}
+                totalCount={entries.length}
+                onPageChange={setPage}
+            />
+        </section>
+    );
+}
+
+function GifPreview({ url, src, selected, onSelect }) {
+    const isVideo = src.endsWith(".mp4") || src.endsWith(".webm");
+    const wlMode = settings.store.whitelistMode;
+
+    const containerStyle = {
+        width: "100px",
+        height: "100px",
+        position: "relative",
+        backgroundColor: "#2b2d31",
+        borderRadius: "4px",
+        border: selected
+            ? `2px solid ${wlMode
+                ? "var(--brand-500)"
+                : "var(--red-360)"}`
+            : "2px solid transparent",
+        cursor: "pointer",
+    };
+
+    const mediaStyle = {
+        maxWidth: "96px",
+        maxHeight: "96px",
+    };
+
+    const overlayStyle = {
+        position: "absolute",
+        top: 0,
+        left: 0,
+        width: "100%",
+        height: "100%",
+        backgroundColor: wlMode
+            ? "var(--brand-500)"
+            : "var(--red-360)",
+        pointerEvents: "none",
+        opacity: 0.4,
+        display: selected ? "block" : "none"
+    };
+
+    return (
+        <Flex
+            justifyContent="center"
+            alignItems="center"
+            style={containerStyle}
+            onClick={() => onSelect(url)}
+        >
+            {isVideo ? (
+                <video
+                    src={src}
+                    autoPlay
+                    loop
+                    muted
+                    style={mediaStyle}
+                />
+            ) : (
+                <img
+                    src={src}
+                    style={mediaStyle}
+                />
+            )}
+            <div style={overlayStyle} />
+        </Flex>
+    );
+}
