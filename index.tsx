@@ -13,8 +13,13 @@ import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
 import { sendMessage } from "@utils/discord";
 import definePlugin, { OptionType } from "@utils/types";
-import { Paginator, UserSettingsProtoStore, useState } from "@webpack/common";
+import * as t from "@vencord/discord-types";
+import { filters } from "@webpack";
+import { UserSettingsProtoStore, useState } from "@webpack/common";
+import { waitForComponent } from "@webpack/common/internal";
 import { CSSProperties } from "react";
+
+const Paginator = waitForComponent<t.Paginator>("Paginator", filters.componentByCode('rel:"prev",children:'));
 
 const settings = definePluginSettings({
     excludedGifs: {
@@ -119,13 +124,16 @@ function GifSelectorComponent() {
                             />
                         ))}
                     </Flex>
-                    <Paginator
-                        currentPage={page}
-                        maxVisiblePages={10}
-                        pageSize={pageSize}
-                        totalCount={entries.length}
-                        onPageChange={setPage}
-                    />
+
+                    <div style={{ whiteSpace: "nowrap", justifyContent: "center", display: "flex" }}>
+                        <Paginator
+                            currentPage={page}
+                            maxVisiblePages={10}
+                            pageSize={pageSize}
+                            totalCount={entries.length}
+                            onPageChange={setPage}
+                        />
+                    </div>
                 </>
             ) : (
                 <Card style={{ textAlign: "center" }}>
